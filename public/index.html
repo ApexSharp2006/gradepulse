@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GradePulse — Grades</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="marks.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell brand">
+      <svg class="brand-icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <path d="M10 22V17m6 5V13m6 9V9" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>GradePulse</span>
+      <div class="auth-controls">
+        <span id="auth-status" class="auth-status" role="status" aria-live="polite"></span>
+        <button id="signout-button" class="quiet auth-button" type="button" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="auth-gate" class="shell auth-gate">
+    <h1>Sign in to GradePulse</h1>
+    <p class="intro">Enter your VIT Google account to view grades and compare class trends.</p>
+    <button id="auth-button" class="google-button" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.2H24v7.9h11.1a9.5 9.5 0 0 1-4.2 6.2v5.2h6.8c4-3.7 5.9-9.2 5.9-15.1z"/>
+        <path fill="#34A853" d="M24 44c5.6 0 10.3-1.9 13.7-5.1l-6.8-5.2c-1.9 1.3-4.2 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.6v5.3C9 37.5 16 44 24 44z"/>
+        <path fill="#FBBC05" d="M12.6 27.3a12 12 0 0 1 0-6.6v-5.3H5.6a20 20 0 0 0 0 17.2l7-5.3z"/>
+        <path fill="#EA4335" d="M24 10.3c3.1 0 5.9 1.1 8.1 3.2l6-6C34.4 4.2 29.6 2 24 2 16 2 9 6.5 5.6 13.5l7 5.3c1.6-4.8 6.1-8.5 11.4-8.5z"/>
+      </svg>
+      <span>Continue with your VIT Google account</span>
+    </button>
+    <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+  </main>
+
+  <main id="app-content" class="shell" hidden>
+    <div id="home-view">
+      <h1>Grade overview</h1>
+      <p class="intro">Paste your VTOP marks table to view your grades and compare with classmates.</p>
+
+      <section aria-label="Paste marks">
+        <form id="marks-form" class="paste-panel" autocomplete="off">
+          <textarea id="marks-text" rows="5" spellcheck="false" autocapitalize="off" aria-label="Paste your marks table" aria-describedby="paste-error" placeholder="Paste the table copied from VTOP Marks (include the headers)..."></textarea>
+          <p id="paste-error" class="error" role="alert" hidden></p>
+          <div class="paste-actions">
+            <button id="view-marks" class="primary" type="submit" disabled>View grades</button>
+            <button id="clear-marks" class="quiet" type="button" disabled>Clear</button>
+            <span class="privacy">Your subjects stay in this browser. Class comparisons use anonymous scores.</span>
+          </div>
+        </form>
+        <p id="paste-status" class="visually-hidden" role="status"></p>
+      </section>
+
+      <section id="results" class="results" aria-labelledby="results-heading" hidden>
+        <h2 id="results-heading" tabindex="-1">Subjects</h2>
+        <ul id="class-list" class="class-list" aria-label="Subjects"></ul>
+        <p id="skipped-note" class="skipped-note" hidden></p>
+      </section>
+    </div>
+
+    <article id="subject-view" class="subject-page" aria-labelledby="class-title" hidden>
+      <div class="subject-top">
+        <button id="back" class="back quiet" type="button">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+          Subjects
+        </button>
+        <p id="class-meta" class="class-meta" hidden></p>
+      </div>
+      <h1 id="class-title" class="subject-title" tabindex="-1"></h1>
+
+      <section class="standing" aria-label="Subject grade and distribution">
+        <p id="class-participation" class="class-participation" role="status" hidden></p>
+
+        <dl id="class-stats" class="metrics-grid">
+          <div class="metric">
+            <dt>Your score</dt>
+            <dd><span id="total-score">—</span><span id="total-out-of" class="out-of"></span></dd>
+            <dd id="total-caption" class="metric-sub" hidden></dd>
+          </div>
+          <div class="metric">
+            <dt>Submissions</dt>
+            <dd id="stat-submissions">—</dd>
+          </div>
+          <div class="metric">
+            <dt>Class Mean (&mu;)</dt>
+            <dd id="stat-mean">—</dd>
+          </div>
+          <div class="metric">
+            <dt>Class SD (&sigma;)</dt>
+            <dd id="stat-sd">—</dd>
+          </div>
+          <div class="metric metric-highlight">
+            <dt id="stat-grade-label">Estimated grade</dt>
+            <dd id="stat-grade">—</dd>
+          </div>
+        </dl>
+
+        <div id="class-chart-wrap" class="chart-section" hidden>
+          <div class="chart-head">
+            <span id="dist-summary" class="chart-title">Class distribution</span>
+            <div class="chart-head-right">
+              <span id="chart-caption" class="chart-caption"></span>
+              <button id="refresh-stats" class="quiet compact-btn" type="button" hidden>Refresh</button>
+            </div>
+          </div>
+          <div id="class-chart" class="class-chart" role="region" aria-label="Interactive class score distribution histogram and relative grading bell curve"></div>
+          <p id="range-readout" class="range-readout" aria-live="polite"></p>
+          <div id="grade-cutoffs" class="grade-cutoffs" aria-label="Relative grading cutoffs"></div>
+        </div>
+
+        <div id="sim-panel" class="sim-bar">
+          <div class="sim-controls">
+            <label>
+              <span>Mean (&mu;)</span>
+              <input id="sim-mean" type="number" min="1" max="99" step="0.1" value="75">
+            </label>
+            <label>
+              <span>SD (&sigma;)</span>
+              <input id="sim-sd" type="number" min="0.5" max="50" step="0.1" value="12">
+            </label>
+            <button id="sim-reset" class="quiet compact-btn" type="button" hidden>Reset</button>
+          </div>
+          <p id="prediction-note" class="prediction-note" hidden></p>
+        </div>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer shell">
+    <a href="https://www.netlify.com/" rel="noopener noreferrer">This site is powered by Netlify</a>
+  </footer>
+</body>
+</html>

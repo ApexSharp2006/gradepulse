@@ -1,0 +1,1 @@
+ALTER TABLE "contributions" ADD COLUMN "verified" boolean DEFAULT false NOT NULL;
